@@ -1,5 +1,10 @@
 name: oidc-token
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      aud:
+        description: audience
+        default: 'https://api.mergify.com'
 permissions:
   id-token: write
   contents: read
@@ -9,11 +14,6 @@ jobs:
     steps:
       - name: Fetch OIDC token
         run: |
-          curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.mergify.com" -o /tmp/gh_oidc_token.json
+          curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=${{ inputs.aud }}" -o /tmp/gh_oidc_token.json
           jq -r .value /tmp/gh_oidc_token.json > /tmp/gh_oidc_token.txt
           echo "TOKEN_LEN=$(wc -c < /tmp/gh_oidc_token.txt)"
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: oidc-token
-          path: /tmp/gh_oidc_token.txt
